@@ -435,13 +435,14 @@ def open_stream(
             fd = os.open(tmp_filename, flags, 0o666 if perm is None else perm)
             break
         except OSError as e:
-            if e.errno == errno.EEXIST or (
-                os.name == "nt"
-                and e.errno == errno.EACCES
-                and os.path.isdir(e.filename)
-                and os.access(e.filename, os.W_OK)
-            ):
+            if e.errno == errno.EEXIST:
                 continue
+
+            # Windows can report a directory collision as a permission error.
+            if os.name == "nt" and e.errno == errno.EACCES:
+                if os.path.isdir(e.filename) and os.access(e.filename, os.W_OK):
+                    continue
+
             raise
 
     if perm is not None:
@@ -588,3 +589,5 @@ text_streams: cabc.Mapping[str, t.Callable[[str | None, str | None], t.TextIO]] 
     "stdout": get_text_stdout,
     "stderr": get_text_stderr,
 }
+
+#
