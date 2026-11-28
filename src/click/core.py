@@ -3615,6 +3615,27 @@ class Option(Parameter):
                 else:
                     extra["envvars"] = tuple(str(d) for d in envvar)
 
+        default_string = self._format_help_default(ctx)
+
+        if default_string:
+            extra["default"] = default_string
+
+        if (
+            isinstance(self.type, types._NumberRangeBase)
+            # skip count with default range type
+            and not (self.count and self.type.min == 0 and self.type.max is None)
+        ):
+            range_str = self.type._describe_range()
+
+            if range_str:
+                extra["range"] = range_str
+
+        if self.required:
+            extra["required"] = "required"
+
+        return extra
+
+    def _format_help_default(self, ctx: Context) -> str | None:
         # Temporarily enable resilient parsing to avoid type casting
         # failing for the default. Might be possible to extend this to
         # help formatting in general.
@@ -3661,23 +3682,9 @@ class Option(Parameter):
             else:
                 default_string = str(default_value)
 
-            if default_string:
-                extra["default"] = default_string
+            return default_string
 
-        if (
-            isinstance(self.type, types._NumberRangeBase)
-            # skip count with default range type
-            and not (self.count and self.type.min == 0 and self.type.max is None)
-        ):
-            range_str = self.type._describe_range()
-
-            if range_str:
-                extra["range"] = range_str
-
-        if self.required:
-            extra["required"] = "required"
-
-        return extra
+        return None
 
     def prompt_for_value(self, ctx: Context) -> t.Any:
         """This is an alternative flow that can be activated in the full
