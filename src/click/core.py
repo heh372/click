@@ -3602,12 +3602,8 @@ class Option(Parameter):
         if self.show_envvar:
             envvar = self.envvar
 
-            if not envvar and (
-                self.allow_from_autoenv
-                and ctx.auto_envvar_prefix is not None
-                and self.name
-            ):
-                envvar = f"{ctx.auto_envvar_prefix}_{self.name.upper()}"
+            if not envvar:
+                envvar = self._get_auto_envvar_name(ctx)
 
             if envvar:
                 if isinstance(envvar, str):
@@ -3750,14 +3746,24 @@ class Option(Parameter):
         if rv is not None:
             return rv
 
-        if self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name:
-            envvar = f"{ctx.auto_envvar_prefix}_{self.name.upper()}"
-            rv = os.environ.get(envvar)
+        auto_envvar_name = self._get_auto_envvar_name(ctx)
 
-            if rv:
-                return rv
+        if auto_envvar_name is not None:
+            return os.environ.get(auto_envvar_name) or None
 
         return None
+
+    def _get_auto_envvar_name(self, ctx: Context) -> str | None:
+        if not self.allow_from_autoenv:
+            return None
+
+        prefix = ctx.auto_envvar_prefix
+        option_name = self.name
+
+        if prefix is None or not option_name:
+            return None
+
+        return f"{prefix}_{option_name.upper()}"
 
     def value_from_envvar(self, ctx: Context) -> t.Any:
         """For :class:`Option`, this method processes the raw environment variable
