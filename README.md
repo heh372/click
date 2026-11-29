@@ -53,6 +53,31 @@ donate today][].
 
 [please donate today]: https://palletsprojects.com/donate
 
+
+## Build and test from source
+Install Python 3.11 or above, create and activate a virutal environment:
+
+For macOS/Linux terminal, run:
+```
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+For Windows PowerShell, run:
+```
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+Install click and the building and testing tools by running:
+
+```
+python -m pip install -e . build pytest
+python -m build
+python -m pytest -q -ra
+```
+
+A successful build creates a source distribution (.tar.gz) and a wheel (.whl) in dist/.
+
 ## Contributing
 
 See our [detailed contributing documentation][contrib] for many ways to
@@ -60,3 +85,5 @@ contribute, including reporting issues, requesting features, asking or answering
 questions, and making PRs.
 
 [contrib]: https://palletsprojects.com/contributing/
+
+
